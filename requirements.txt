@@ -1,0 +1,4 @@
+aiogram
+maxio
+httpx
+pydantic
