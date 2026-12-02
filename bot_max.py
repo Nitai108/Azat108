@@ -1,6 +1,6 @@
 import asyncio
 import logging
-import os                     # ← добавили
+import os
 from pathlib import Path
 
 import httpx
@@ -8,10 +8,8 @@ from maxio import MaxBot, Bot, Message, Callback, F, InlineKeyboard
 from maxio.keyboards import Button
 
 # --- НАСТРОЙКИ ---
-# Токен берём из переменной окружения, чтобы не хранить в коде
-MAX_TOKEN = os.environ.get("MAX_TOKEN", "f9LHodD0cOLAXvh0B7FuvPX4YvBZv0IqX6RiCQVO19SeNGgS7Fxi1xuIztABtvWNbYYo3Ubr56je5Z9lu5T-")
-FLYER_PATH = Path('flyer.png')
-API_BASE = "https://platform-api2.max.ru"
+# Токен берём ТОЛЬКО из переменной окружения (Railway подставит сам)
+MAX_TOKEN = os.environ["MAX_TOKEN"]
 FLYER_PATH = Path('flyer.png')
 API_BASE = "https://platform-api2.max.ru"
 
@@ -43,7 +41,7 @@ async def on_invite(callback: Callback, bot: Bot):
     await callback.answer(notification="Отправляю приглашение...")
 
     try:
-        # verify=False отключает проверку SSL (временно, для теста)
+        # verify=False временно, для Railway (там нет сертификата Минцифры)
         async with httpx.AsyncClient(timeout=30.0, verify=False) as client:
 
             # Шаг 1: Получить URL для загрузки
