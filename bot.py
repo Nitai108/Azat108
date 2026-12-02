@@ -8,14 +8,22 @@ from aiogram.client.session.aiohttp import AiohttpSession
 
 # --- НАСТРОЙКИ ---
 # Токен берём из переменной окружения, чтобы не хранить в коде
-BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "9249584999:AAGZtS3t-M0ypEqqVI7pBI7yLpIkHbknF4s")
+BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 FLYER_PATH = 'flyer.png'
 
 # --- ИНИЦИАЛИЗАЦИЯ ---
 logging.basicConfig(level=logging.INFO)
 
 # Прокси для Telegram (ваш tgwsapiproxy)
-session = AiohttpSession(proxy="http://127.0.0.1:8080")
+from aiogram.client.telegram import TelegramAPIServer
+
+# URL вашего Cloudflare Worker
+PROXY_URL = "https://telegram-proxy.achratna.workers.dev"
+
+# Создаём сессию с кастомным API-сервером
+session = AiohttpSession(
+    api=TelegramAPIServer.from_base(PROXY_URL)
+)
 bot = Bot(token=BOT_TOKEN, session=session)
 dp = Dispatcher()
 
