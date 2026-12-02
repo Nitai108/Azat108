@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 import httpx
-from maxio import MaxBot, Bot, Message, Callback, F, InlineKeyboard
+from maxio import MaxBot, Bot, Message, Callback, F, InlineKeyboard, Update
 from maxio.keyboards import Button
 
 # --- НАСТРОЙКИ ---
@@ -17,25 +17,39 @@ logging.basicConfig(level=logging.INFO)
 
 app = MaxBot(token=MAX_TOKEN)
 
-# 1. Обработка команды /start
+# Текст приветствия (вынесен, чтобы не дублировать в двух обработчиках)
+GREETING_TEXT = (
+    "Здравствуйте! ❤️\n\n"
+    "Приглашаем вас на авторский концерт молодого и талантливого артиста Азата Фазелзянова.\n\n"
+    "Это будет особенная музыкальная встреча, где мы вместе погрузимся в атмосферу гармонии с собой и окружающим миром, наполним сердца любовью, теплом и благодарностью.\n\n"
+    "Подарите себе возможность остановиться в предновогодней суете, побыть в моменте, почувствовать музыку сердцем и встретить Новый год наполненными, вдохновлёнными и счастливыми!\n\n"
+    "📅 Дата: 26 декабря, 16:00\n"
+    "📍 Место: Казань, ул. Дубравная, 2Б. Вход с торца со стороны парка\n\n"
+    "🎁 Хотите получить бесплатное приглашение на концерт?\n\n"
+    "Нажмите на кнопку ниже 👇"
+)
+
+# 1. Обработка синей кнопки "Start" (событие bot_started)
+@app.bot_started()
+async def on_bot_started(update: Update, bot: Bot):
+    kb = InlineKeyboard().row(
+        Button.callback("✅ Да, хочу приглашение!", "get_invite")
+    )
+    await bot.send_message(
+        chat_id=update.chat_id,
+        text=GREETING_TEXT,
+        keyboard=kb
+    )
+
+# 2. Обработка ручного ввода /start
 @app.message(F.text == "/start")
 async def start_cmd(message: Message):
     kb = InlineKeyboard().row(
         Button.callback("✅ Да, хочу приглашение!", "get_invite")
     )
-    await message.answer(
-        "Здравствуйте! ❤️\n\n"
-        "Приглашаем вас на авторский концерт молодого и талантливого артиста Азата Фазелзянова.\n\n"
-        "Это будет особенная музыкальная встреча, где мы вместе погрузимся в атмосферу гармонии с собой и окружающим миром, наполним сердца любовью, теплом и благодарностью.\n\n"
-        "Подарите себе возможность остановиться в предновогодней суете, побыть в моменте, почувствовать музыку сердцем и встретить Новый год наполненными, вдохновлёнными и счастливыми!\n\n"
-        "📅 Дата: 26 декабря, 16:00\n"
-        "📍 Место: Казань, ул. Дубравная, 2Б. Вход с торца со стороны парка\n\n"
-        "🎁 Хотите получить бесплатное приглашение на концерт?\n\n"
-        "Нажмите на кнопку ниже 👇",
-        keyboard=kb
-    )
+    await message.answer(GREETING_TEXT, keyboard=kb)
 
-# 2. Обработка нажатия на кнопку с ручной загрузкой изображения
+# 3. Обработка нажатия на кнопку с ручной загрузкой изображения
 @app.callback(F.data == "get_invite")
 async def on_invite(callback: Callback, bot: Bot):
     await callback.answer(notification="Отправляю приглашение...")
