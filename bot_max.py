@@ -39,6 +39,7 @@ async def on_bot_started(update: Update, bot: Bot):
         chat_id=update.chat_id,
         text=GREETING_TEXT,
         keyboard=kb
+        format="html"  # <-- добавить
     )
 
 # 2. Обработка ручного ввода /start
@@ -47,7 +48,7 @@ async def start_cmd(message: Message):
     kb = InlineKeyboard().row(
         Button.callback("✅ Да, хочу приглашение!", "get_invite")
     )
-    await message.answer(GREETING_TEXT, keyboard=kb)
+    await message.answer(GREETING_TEXT, keyboard=kb, format="html")  # <-- добавить format="html"
 
 # 3. Обработка нажатия на кнопку с ручной загрузкой изображения
 @app.callback(F.data == "get_invite")
